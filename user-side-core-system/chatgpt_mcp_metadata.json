@@ -1,0 +1,25 @@
+{
+  "name": "user-side-core-system",
+  "description": "Vendor-agnostic UserSideCore MCP server exposing the five immutable tools.",
+  "transport": "streamable-http",
+  "url": "BLOCKED_PENDING_DEPLOY",
+  "authentication": {
+    "type": "bearer",
+    "environment_variable": "USER_SIDE_CORE_TOKEN",
+    "required": true
+  },
+  "tools": [
+    "list_registry",
+    "read_exact",
+    "read_range",
+    "verify_hash",
+    "propose_update"
+  ],
+  "deployment_status": "BLOCKED",
+  "deployment_url_status": "BLOCKED_PENDING_DEPLOY",
+  "notes": [
+    "The URL is intentionally not guessed.",
+    "Replace the URL only after a public HTTPS deployment is observed and authenticated MCP Streamable HTTP requests succeed.",
+    "propose_update stores proposals under pending/ and does not write directly into vault/."
+  ]
+}
