@@ -10,11 +10,12 @@ from pathlib import Path
 from typing import Any
 
 from fastapi import Depends, FastAPI, Header, HTTPException
-from fastapi.responses import HTMLResponse, Response
+from fastapi.responses import HTMLResponse, JSONResponse, Response
 from fastapi import Request, UploadFile, File, Form
 from pydantic import BaseModel, Field
 
 from core import AccessDenied, CoreError, UserSideCore
+from mcp_protocol import handle_jsonrpc_message
 
 ROOT = Path(os.environ.get("USER_SIDE_CORE_ROOT", Path(__file__).resolve().parent))
 TOKEN = os.environ.get("USER_SIDE_CORE_TOKEN", "")
@@ -52,7 +53,7 @@ def handle(call):
 
 @app.get("/health")
 def health(_: None = Depends(authenticated)):
-    return {"status": "OBSERVED", "service": "user-side-core-system"}
+    return {"status": "OBSERVED", "service": "user-side-core-system", "mcp_embedded": True, "mcp_endpoint": "/mcp"}
 
 
 @app.get("/tools/list_registry")
@@ -233,3 +234,24 @@ def ui_bundle(file_ids: str = Form(...), _: None = Depends(authenticated_ui)):
         payload = archive_path.read_bytes()
     return Response(payload, media_type="application/zip",
                     headers={"Content-Disposition": 'attachment; filename="user-side-core-portable-bundle.zip"'})
+
+
+# Embedded MCP Streamable HTTP endpoint (same port as backend API)
+@app.post("/mcp")
+async def mcp_streamable_http(request: Request, _: None = Depends(authenticated)):
+    try:
+        payload = await request.json()
+    except Exception:
+        return JSONResponse(
+            content={"jsonrpc": "2.0", "id": None, "error": {"code": -32700, "message": "Parse error"}},
+            status_code=400,
+        )
+    result = handle_jsonrpc_message(core, payload)
+    if result is None:
+        return Response(status_code=202)
+    return JSONResponse(content=result, status_code=200)
+
+
+@app.get("/mcp")
+def mcp_get_not_allowed(_: None = Depends(authenticated)):
+    return Response(status_code=405, headers={"Allow": "POST"})
