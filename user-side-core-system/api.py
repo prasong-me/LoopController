@@ -236,6 +236,23 @@ def ui_bundle(file_ids: str = Form(...), _: None = Depends(authenticated_ui)):
                     headers={"Content-Disposition": 'attachment; filename="user-side-core-portable-bundle.zip"'})
 
 
+@app.post("/ui/backup")
+def ui_backup(_: None = Depends(authenticated_ui)):
+    from full_backup_exporter import export_full_backup
+    with tempfile.TemporaryDirectory() as tmp:
+        backup_dir = Path(tmp) / "full-system-backup"
+        export_full_backup(ROOT, backup_dir)
+        zip_path = Path(tmp) / "full-system-backup.zip"
+        with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as zf:
+            for item in sorted(backup_dir.rglob("*")):
+                if item.is_file():
+                    zf.write(item, Path("full-system-backup") / item.relative_to(backup_dir))
+        return Response(
+            content=zip_path.read_bytes(),
+            media_type="application/zip",
+            headers={"Content-Disposition": "attachment; filename=full-system-backup.zip"},
+        )
+
 # Embedded MCP Streamable HTTP endpoint (same port as backend API)
 @app.post("/mcp")
 async def mcp_streamable_http(request: Request, _: None = Depends(authenticated)):
