@@ -1,11 +1,14 @@
 from __future__ import annotations
 
 import argparse
+import json
 import os
+import sys
 from pathlib import Path
 from typing import Any
 
-from core import AccessDenied, UserSideCore
+from core import UserSideCore
+from mcp_protocol import handle_jsonrpc_message
 
 
 class BearerAuthASGIMiddleware:
@@ -29,11 +32,38 @@ class BearerAuthASGIMiddleware:
         await self.app(scope, receive, send)
 
 
+class StandaloneMCPServer:
+    """Zero-dependency JSON-RPC 2.0 MCP server fallback when `mcp` package is absent."""
+
+    def __init__(self, root: Path, token: str | None):
+        self.core = UserSideCore(root, token)
+
+    def run_stdio(self) -> None:
+        for raw_line in sys.stdin:
+            line = raw_line.strip()
+            if not line:
+                continue
+            try:
+                payload = json.loads(line)
+            except json.JSONDecodeError:
+                resp = {"jsonrpc": "2.0", "id": None, "error": {"code": -32700, "message": "Parse error"}}
+            else:
+                resp = handle_jsonrpc_message(self.core, payload)
+            if resp is not None:
+                sys.stdout.write(json.dumps(resp, ensure_ascii=False) + "\n")
+                sys.stdout.flush()
+
+    def run(self, transport: str = "stdio") -> None:
+        if transport != "stdio":
+            raise RuntimeError("Use uvicorn api:app or streamable-http transport for HTTP mode")
+        self.run_stdio()
+
+
 def build_server(root: Path, token: str | None):
     try:
         from mcp.server.fastmcp import FastMCP
-    except ImportError as exc:
-        raise RuntimeError("Install requirements.txt to enable MCP transports") from exc
+    except ImportError:
+        return StandaloneMCPServer(root, token)
 
     core = UserSideCore(root, token)
     mcp = FastMCP("user-side-core-system")
@@ -83,6 +113,12 @@ def main():
         server.run(transport="stdio")
         return
     import uvicorn
+    if isinstance(server, StandaloneMCPServer):
+        os.environ["USER_SIDE_CORE_ROOT"] = str(args.root)
+        os.environ["USER_SIDE_CORE_TOKEN"] = token or ""
+        import api
+        uvicorn.run(api.app, host=args.host, port=args.port)
+        return
     app = server.streamable_http_app() if args.transport == "streamable-http" else server.sse_app()
     uvicorn.run(BearerAuthASGIMiddleware(app, token or ""), host=args.host, port=args.port)
 
