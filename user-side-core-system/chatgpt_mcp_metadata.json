@@ -2,7 +2,7 @@
   "name": "user-side-core-system",
   "description": "Vendor-agnostic UserSideCore MCP server exposing the five immutable tools.",
   "transport": "streamable-http",
-  "url": "BLOCKED_PENDING_DEPLOY",
+  "url": "https://user-side-core-system.onrender.com",
   "authentication": {
     "type": "bearer",
     "environment_variable": "USER_SIDE_CORE_TOKEN",
@@ -15,11 +15,11 @@
     "verify_hash",
     "propose_update"
   ],
-  "deployment_status": "BLOCKED",
-  "deployment_url_status": "BLOCKED_PENDING_DEPLOY",
+  "deployment_status": "LIVE",
+  "deployment_url_status": "OBSERVED",
   "notes": [
-    "The URL is intentionally not guessed.",
-    "Replace the URL only after a public HTTPS deployment is observed and authenticated MCP Streamable HTTP requests succeed.",
+    "Public HTTPS URL observed from the newly created Render Web Service.",
+    "REST authentication verification: unauthenticated list_registry returned 401; authenticated list_registry returned 200 with an empty array; authenticated /ui returned 200.",
     "propose_update stores proposals under pending/ and does not write directly into vault/."
   ]
 }
