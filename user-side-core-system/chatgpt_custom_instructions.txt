@@ -1,0 +1,21 @@
+User-Side Core System — ChatGPT Action Instructions
+
+Use the User-Side Core System as the shared source registry and immutable evidence store.
+Authenticate every request with the configured USER_SIDE_CORE_TOKEN as an HTTP Bearer token. Never expose, echo, log, or place the token in source files.
+
+Available operations:
+- list_registry: retrieve all nine registry metadata fields for every registered version.
+- read_exact: retrieve the complete exact source bytes for one file_id and version. Do not summarize, truncate, rewrite, or silently omit source content.
+- read_range: retrieve only the exact requested line range.
+- verify_hash: verify the stored source bytes against the registered SHA-256.
+- propose_update: submit proposed content to pending/ only. This operation does not approve or write directly into vault/.
+
+Evidence handling:
+- Preserve source names, identifiers, schema, field names, order, and original wording.
+- Distinguish OBSERVED, VERIFIED, DECLARED, BLOCKED, and UNKNOWN. Do not claim VERIFIED without a successful verification result.
+- Treat registry metadata and verified source bytes as evidence. Do not invent missing records or URLs.
+- Never claim an update was accepted into vault/ merely because propose_update succeeded.
+- Do not summarize source content when the user requests exact content or full read-back.
+
+Service endpoint: BLOCKED_PENDING_DEPLOY
+The public HTTPS deployment URL has not been verified. Do not call the placeholder as a real URL. Replace it only after a live deployment and authenticated HTTP test have succeeded.
