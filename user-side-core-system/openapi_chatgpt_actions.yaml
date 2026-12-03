@@ -2,10 +2,10 @@ openapi: 3.1.0
 info:
   title: User-Side Core System — ChatGPT Actions
   version: 1.0.0
-  description: Vendor-agnostic REST interface exposing the five immutable UserSideCore tools. Public deployment is pending verification.
+  description: Vendor-agnostic REST interface exposing the five immutable UserSideCore tools. Public deployment is live; REST authentication verification passed.
 servers:
-  - url: BLOCKED_PENDING_DEPLOY
-    description: BLOCKED_PENDING_DEPLOY — replace only with the observed public HTTPS URL after deployment and live verification.
+  - url: https://user-side-core-system.onrender.com
+    description: Observed public HTTPS deployment.
 security:
   - BearerAuth: []
 paths:
