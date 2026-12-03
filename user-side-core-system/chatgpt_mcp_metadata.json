@@ -1,8 +1,9 @@
 {
   "name": "user-side-core-system",
-  "description": "Vendor-agnostic UserSideCore MCP server exposing the five immutable tools.",
+  "description": "Vendor-agnostic UserSideCore MCP server exposing the five immutable tools directly on /mcp.",
   "transport": "streamable-http",
-  "url": "https://user-side-core-system.onrender.com",
+  "url": "https://user-side-core-system.onrender.com/mcp",
+  "embedded_in_api": true,
   "authentication": {
     "type": "bearer",
     "environment_variable": "USER_SIDE_CORE_TOKEN",
@@ -15,11 +16,10 @@
     "verify_hash",
     "propose_update"
   ],
-  "deployment_status": "LIVE",
-  "deployment_url_status": "OBSERVED",
+  "deployment_status": "PENDING_REDEPLOY",
   "notes": [
-    "Public HTTPS URL observed from the newly created Render Web Service.",
-    "REST authentication verification: unauthenticated list_registry returned 401; authenticated list_registry returned 200 with an empty array; authenticated /ui returned 200.",
+    "MCP Streamable HTTP is now mounted directly at /mcp inside api.py on the same port as REST and /ui.",
+    "Push this updated package to feat/user-side-core-system-20261203 and redeploy Render before connecting MCP clients.",
     "propose_update stores proposals under pending/ and does not write directly into vault/."
   ]
 }
