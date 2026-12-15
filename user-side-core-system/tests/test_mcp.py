@@ -23,7 +23,7 @@ class UserSideCoreMCPTests(unittest.TestCase):
         import api
         importlib.reload(api)
         self.api = api
-        self.api.core.ingest("MCP-DOC", "sample.txt", "line1\\nline2\\nline3\\n", "user_original")
+        self.api.core.ingest("MCP-DOC", "sample.txt", "line1\nline2\nline3\n", "user_original")
         self.client = TestClient(api.app)
         self.headers = {"Authorization": "Bearer mcp-test-secret"}
 
@@ -84,11 +84,11 @@ class UserSideCoreMCPTests(unittest.TestCase):
 
         exact = call_tool(11, "read_exact", {"file_id": "MCP-DOC", "version": 1})
         self.assertFalse(exact["isError"])
-        self.assertEqual(exact["content"][0]["text"], "line1\\nline2\\nline3\\n")
+        self.assertEqual(exact["content"][0]["text"], "line1\nline2\nline3\n")
 
         rng = call_tool(12, "read_range", {"file_id": "MCP-DOC", "version": 1, "line_start": 2, "line_end": 3})
         self.assertFalse(rng["isError"])
-        self.assertEqual(json.loads(rng["content"][0]["text"])["content"], "line2\\nline3\\n")
+        self.assertEqual(json.loads(rng["content"][0]["text"])["content"], "line2\nline3\n")
 
         ver = call_tool(13, "verify_hash", {"file_id": "MCP-DOC", "version": 1})
         self.assertFalse(ver["isError"])
@@ -112,11 +112,11 @@ class UserSideCoreMCPTests(unittest.TestCase):
 
     def test_mcp_stdio_transport_without_external_sdk(self):
         project_dir = Path(__file__).resolve().parent.parent
-        requests = "\\n".join([
+        requests = "\n".join([
             json.dumps({"jsonrpc": "2.0", "id": 1, "method": "initialize"}),
             json.dumps({"jsonrpc": "2.0", "id": 2, "method": "tools/list"}),
             json.dumps({"jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": {"name": "list_registry", "arguments": {}}}),
-        ]) + "\\n"
+        ]) + "\n"
         env = dict(os.environ)
         env["PYTHONPATH"] = str(project_dir)
         proc = subprocess.run(
