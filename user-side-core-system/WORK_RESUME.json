@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "mandatory-resume-verification-protocol",
+  "objective": "Install a repository-level mandatory preflight, work-resume record, and test-evidence gate so each task starts from recorded context and each change is invoked or tested.",
+  "status": "in_progress",
+  "started_at": "2026-12-16T00:00:00+07:00",
+  "updated_at": "2026-12-16T00:00:00+07:00",
+  "baseline_commit": "e9295ad625b2998fd81b8a4d104433137d0dba74",
+  "changed_files": [],
+  "tests": [],
+  "evidence": [
+    "Baseline: GitHub Actions run 49624960328 completed successfully with 30/30 tests at commit e9295ad625b2998fd81b8a4d104433137d0dba74."
+  ],
+  "blockers": [],
+  "next_steps": [
+    "Add and test the mandatory protocol implementation.",
+    "Run the complete test suite and verify the resulting GitHub Actions run.",
+    "Sync the verified protocol into the private Plugin without replacing unrelated plugin assets.",
+    "Continue the existing Render provisioning investigation without modifying IRIS resources."
+  ]
+}
