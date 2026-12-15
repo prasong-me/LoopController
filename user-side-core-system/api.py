@@ -2,10 +2,14 @@ from __future__ import annotations
 
 import base64
 import html
+import io
 import json
 import os
+import secrets
+import stat
 import tempfile
 import zipfile
+from pathlib import PurePosixPath
 from pathlib import Path
 from typing import Any
 
@@ -161,6 +165,7 @@ button{{background:#172033;color:white;border:0;font-weight:600}}table{{width:10
 <section><h2>Registry ({len(registry)})</h2><div class="table-wrap"><table><thead><tr><th>File ID</th><th>Filename</th><th>Version</th><th>Status</th><th>SHA-256</th><th>Path</th></tr></thead><tbody>{registry_rows}</tbody></table></div></section>
 <section><h2>Pending proposals ({len(pending_items)})</h2>{pending_html}</section>
 <section><h2>Portable Bundle</h2><form method="post" action="/ui/bundle"><label>File IDs (one per line)</label><textarea name="file_ids" rows="4" placeholder="SPEC-001" required></textarea><button type="submit">Download verified Portable Bundle (.zip)</button></form></section>
+<section><h2>Restore Full Backup</h2><form method="post" action="/ui/restore" enctype="multipart/form-data"><label>Verified full-system backup (.zip)</label><input name="backup" type="file" accept=".zip,application/zip" required><button type="submit">Validate and restore into a separate candidate directory</button></form><p>Restore never overwrites the active vault. Review the candidate before switching USER_SIDE_CORE_ROOT.</p></section>
 <section><h2>Audit Ledger</h2><p>Chain valid: {str(audit_status['valid']).lower()} · Records: {audit_status['records']}</p><pre>{html.escape(audit_text)}</pre></section>
 </body></html>'''
 
@@ -252,6 +257,65 @@ def ui_backup(_: None = Depends(authenticated_ui)):
             media_type="application/zip",
             headers={"Content-Disposition": "attachment; filename=full-system-backup.zip"},
         )
+
+@app.post("/ui/restore", response_class=HTMLResponse)
+async def ui_restore(backup: UploadFile = File(...), _: None = Depends(authenticated_ui)):
+    # Bound both compressed upload size and total expanded size to limit archive abuse.
+    payload = await backup.read(512 * 1024 * 1024 + 1)
+    if len(payload) > 512 * 1024 * 1024:
+        raise HTTPException(status_code=413, detail="Maximum backup upload size is 512 MiB")
+    from restore_full_backup import RestoreError, restore_full_backup
+
+    with tempfile.TemporaryDirectory(prefix="user-side-core-restore-upload-") as temporary:
+        extract_root = Path(temporary).resolve()
+        try:
+            with zipfile.ZipFile(io.BytesIO(payload)) as archive:
+                infos = archive.infolist()
+                if len(infos) > 10000:
+                    raise ValueError("Backup archive contains too many entries")
+                expanded_size = 0
+                manifest_dirs = set()
+                for info in infos:
+                    raw_name = info.filename
+                    if "\\" in raw_name:
+                        raise ValueError("Backup archive contains a non-portable path")
+                    relative = PurePosixPath(raw_name)
+                    if relative.is_absolute() or any(part in ("", ".", "..") for part in relative.parts):
+                        raise ValueError("Backup archive contains an unsafe path")
+                    mode = info.external_attr >> 16
+                    if stat.S_ISLNK(mode):
+                        raise ValueError("Backup archive contains a symbolic link")
+                    if info.is_dir():
+                        continue
+                    expanded_size += info.file_size
+                    if expanded_size > 512 * 1024 * 1024:
+                        raise ValueError("Expanded backup exceeds 512 MiB")
+                    target = (extract_root / Path(*relative.parts)).resolve()
+                    target.relative_to(extract_root)
+                    target.parent.mkdir(parents=True, exist_ok=True)
+                    with archive.open(info, "r") as source, target.open("xb") as destination:
+                        while True:
+                            chunk = source.read(1024 * 1024)
+                            if not chunk:
+                                break
+                            destination.write(chunk)
+                    if relative.name == "backup-manifest.json":
+                        manifest_dirs.add(target.parent)
+                if len(manifest_dirs) != 1:
+                    raise ValueError("Archive must contain exactly one backup-manifest.json")
+                backup_root = next(iter(manifest_dirs))
+                candidate_parent = ROOT / "restore-candidates"
+                candidate_parent.mkdir(parents=True, exist_ok=True)
+                destination = candidate_parent / secrets.token_hex(12)
+                result = restore_full_backup(backup_root, destination)
+        except (zipfile.BadZipFile, OSError, ValueError, RestoreError, FileExistsError) as exc:
+            raise HTTPException(status_code=400, detail=f"Restore rejected: {exc}") from exc
+
+    return HTMLResponse(_ui_page(
+        f"Backup validated and restored to candidate directory: {result['destination']}. "
+        "The active vault was not modified."
+    ))
+
 
 # Embedded MCP Streamable HTTP endpoint (same port as backend API)
 @app.post("/mcp")
