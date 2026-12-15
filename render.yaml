@@ -1,0 +1,20 @@
+services:
+  - type: web
+    name: user-side-core-system
+    runtime: python
+    plan: starter
+    region: singapore
+    branch: feat/user-side-core-system-20261203
+    rootDir: user-side-core-system
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn api:app --host 0.0.0.0 --port $PORT
+    autoDeploy: true
+    envVars:
+      - key: USER_SIDE_CORE_ROOT
+        value: /var/data
+      - key: USER_SIDE_CORE_TOKEN
+        generateValue: true
+    disk:
+      name: user-side-core-data
+      mountPath: /var/data
+      sizeGB: 1
