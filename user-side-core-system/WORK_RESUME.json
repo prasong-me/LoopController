@@ -1,11 +1,12 @@
 {
   "schema_version": 1,
   "task_id": "mandatory-resume-verification-protocol",
-  "objective": "Install a repository-level mandatory preflight, work-resume record, and test-evidence gate so each task starts from recorded context and each change is invoked or tested.",
+  "objective": "Maintain an evidence-backed resume record for the User-Side Core System workstream; keep repository CI evidence distinct from local sandbox checks and track Plugin/Render synchronization.",
   "status": "in_progress",
   "started_at": "2026-12-16T00:00:00+07:00",
-  "updated_at": "2026-12-16T00:00:00+07:00",
+  "updated_at": "2026-12-16T02:30:00+07:00",
   "baseline_commit": "e9295ad625b2998fd81b8a4d104433137d0dba74",
+  "latest_verified_commit": "830f2b3cab8163450ef432ad3d363fe0359fc534",
   "changed_files": [
     {
       "path": "user-side-core-system/AGENTS.md",
@@ -35,30 +36,42 @@
   ],
   "tests": [
     {
-      "name": "work protocol preflight",
-      "command": "python work_protocol.py preflight",
+      "name": "GitHub Actions User-Side Core CI",
+      "command": "workflow run #17",
       "result": "passed",
       "exit_code": 0,
-      "scope": "local sandbox execution against fetched repository source"
+      "scope": "exact target branch commit 830f2b3cab8163450ef432ad3d363fe0359fc534",
+      "run_id": 49628075579,
+      "job_id": 152841292539,
+      "steps": [
+        "Mandatory resume preflight",
+        "Run unit tests"
+      ]
     },
     {
-      "name": "work protocol unit tests",
-      "command": "python -m unittest discover -s tests -v",
+      "name": "Local work protocol smoke test",
+      "command": "python work_protocol.py preflight and python -m unittest discover -s tests -v",
       "result": "passed",
       "exit_code": 0,
-      "summary": "3 tests passed"
+      "summary": "3 tests passed",
+      "scope": "isolated temporary sandbox fixture; not independent evidence of running exact repository files"
     }
   ],
   "evidence": [
-    "Baseline: GitHub Actions run 49624960328 completed successfully with 30/30 tests at commit e9295ad625b2998fd81b8a4d104433137d0dba74.",
-    "Local sandbox verification: preflight passed; work protocol test suite passed 3/3 after executing the exact source retrieved from the target branch."
+    "GitHub Actions run 49628075579 completed with conclusion success on commit 830f2b3cab8163450ef432ad3d363fe0359fc534; job 152841292539 completed all steps successfully.",
+    "Earlier baseline CI run 49624960328 completed successfully with 30/30 tests at commit e9295ad625b2998fd81b8a4d104433137d0dba74.",
+    "Local 3-test work-protocol result came from an isolated temporary sandbox fixture and must not be described as an exact-repository-source test."
   ],
   "blockers": [
-    "GitHub Actions run for commit 31aebdbddb0a710546fc62a04f051b0de6ba5b6f was not returned by the push-event run lookup; CI success for this change is not yet verified."
+    "Private Plugin plugins_6b117515f19c8191b68bd354ab4d6773 remains at v1.1.2 and does not contain mcp_protocol.py, full_backup_exporter.py, restore_full_backup.py, or the full backup/restore test set.",
+    "Plugin archive download URL returned on 2026-12-16 was already expired (se=2026-12-15T19:41:14Z); no plugin files or release have been changed.",
+    "Render User-Side Core service has not been provisioned; prior Blueprint provisioning failed with need_payment_info. Do not touch IRIS service srv-dcerqtetlv9c73bg6ik0 or IRIS Supabase project jxpqkaevlqhddovpvjib.",
+    "User-Side Core Render environment variables and authentication have not been verified."
   ],
   "next_steps": [
-    "Verify GitHub Actions for the latest target-branch commit; do not mark this task complete until CI passes.",
-    "Sync the verified protocol into the private Plugin while preserving existing plugin files and skills.",
-    "Continue Render provisioning investigation without modifying IRIS resources."
+    "Synchronize exact GitHub branch files into the private Plugin while preserving all existing plugin files, binary assets, and skills; verify a successful release.",
+    "Run backup, restore, API restore, and full Plugin test suites against the synchronized Plugin source.",
+    "Investigate Render provisioning for the existing User-Side Core Blueprint without creating paid resources without approval or modifying IRIS resources.",
+    "Verify USER_SIDE_CORE_TOKEN, service authentication, MCP endpoint, and deployment only after the correct service exists."
   ]
 }
