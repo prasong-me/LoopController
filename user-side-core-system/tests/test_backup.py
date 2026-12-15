@@ -39,7 +39,7 @@ class FullSystemBackupTests(unittest.TestCase):
         os.environ.pop("USER_SIDE_CORE_TOKEN", None)
 
     def test_full_backup_exporter_includes_db_vault_pending_audit_and_hashes(self):
-        out_dir = self.root / "backup_out"
+        out_dir = self.root.parent / (self.root.name + "-backup")
         manifest = export_full_backup(self.root, out_dir)
         self.assertEqual(manifest["backup_type"], "full_system_backup")
         self.assertEqual(manifest["sqlite_integrity_check"], "ok")
@@ -58,6 +58,26 @@ class FullSystemBackupTests(unittest.TestCase):
         with sqlite3.connect(out_dir / "registry.db") as conn:
             count = conn.execute("SELECT COUNT(*) FROM files").fetchone()[0]
             self.assertEqual(count, 1)
+        import shutil
+        shutil.rmtree(out_dir)
+
+    def test_existing_destination_is_preserved(self):
+        out_dir = self.root.parent / (self.root.name + "-existing-backup")
+        out_dir.mkdir()
+        sentinel = out_dir / "keep.txt"
+        sentinel.write_text("must survive", encoding="utf-8")
+        with self.assertRaises(FileExistsError):
+            export_full_backup(self.root, out_dir)
+        self.assertEqual(sentinel.read_text(encoding="utf-8"), "must survive")
+        import shutil
+        shutil.rmtree(out_dir)
+
+    def test_destination_inside_source_is_rejected_without_mutation(self):
+        out_dir = self.root / "backup-inside-source"
+        with self.assertRaises(ValueError):
+            export_full_backup(self.root, out_dir)
+        self.assertFalse(out_dir.exists())
+        self.assertTrue((self.root / "vault/BK-001/v1/raw").is_file())
 
     def test_ui_backup_requires_auth_and_downloads_verified_zip(self):
         self.assertEqual(self.client.post("/ui/backup").status_code, 401)
