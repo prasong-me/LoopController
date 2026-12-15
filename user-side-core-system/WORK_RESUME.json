@@ -4,9 +4,9 @@
   "objective": "Maintain an evidence-backed resume record for the User-Side Core System workstream; keep repository CI evidence distinct from local sandbox checks and track Plugin/Render synchronization.",
   "status": "in_progress",
   "started_at": "2026-12-16T00:00:00+07:00",
-  "updated_at": "2026-12-16T02:30:00+07:00",
+  "updated_at": "2026-12-16T02:40:00+07:00",
   "baseline_commit": "e9295ad625b2998fd81b8a4d104433137d0dba74",
-  "latest_verified_commit": "830f2b3cab8163450ef432ad3d363fe0359fc534",
+  "latest_verified_commit": "ec4fdc888796ec4787547c21f57ef0bd7b491ce8",
   "changed_files": [
     {
       "path": "user-side-core-system/AGENTS.md",
@@ -37,12 +37,12 @@
   "tests": [
     {
       "name": "GitHub Actions User-Side Core CI",
-      "command": "workflow run #17",
+      "command": "workflow run #18",
       "result": "passed",
       "exit_code": 0,
-      "scope": "exact target branch commit 830f2b3cab8163450ef432ad3d363fe0359fc534",
-      "run_id": 49628075579,
-      "job_id": 152841292539,
+      "scope": "exact target branch commit ec4fdc888796ec4787547c21f57ef0bd7b491ce8",
+      "run_id": 49629516328,
+      "job_id": 152846440177,
       "steps": [
         "Mandatory resume preflight",
         "Run unit tests"
@@ -58,13 +58,14 @@
     }
   ],
   "evidence": [
-    "GitHub Actions run 49628075579 completed with conclusion success on commit 830f2b3cab8163450ef432ad3d363fe0359fc534; job 152841292539 completed all steps successfully.",
+    "GitHub Actions run 49629516328 completed with conclusion success on commit ec4fdc888796ec4787547c21f57ef0bd7b491ce8; job 152846440177 completed all steps successfully.",
+    "Prior GitHub Actions run 49628075579 completed successfully at commit 830f2b3cab8163450ef432ad3d363fe0359fc534.",
     "Earlier baseline CI run 49624960328 completed successfully with 30/30 tests at commit e9295ad625b2998fd81b8a4d104433137d0dba74.",
     "Local 3-test work-protocol result came from an isolated temporary sandbox fixture and must not be described as an exact-repository-source test."
   ],
   "blockers": [
     "Private Plugin plugins_6b117515f19c8191b68bd354ab4d6773 remains at v1.1.2 and does not contain mcp_protocol.py, full_backup_exporter.py, restore_full_backup.py, or the full backup/restore test set.",
-    "Plugin archive download URL returned on 2026-12-16 was already expired (se=2026-12-15T19:41:14Z); no plugin files or release have been changed.",
+    "Plugin archive retrieval returns a signed download URL, but direct materialization into the host upload path has not succeeded; no Plugin files or release have been changed.",
     "Render User-Side Core service has not been provisioned; prior Blueprint provisioning failed with need_payment_info. Do not touch IRIS service srv-dcerqtetlv9c73bg6ik0 or IRIS Supabase project jxpqkaevlqhddovpvjib.",
     "User-Side Core Render environment variables and authentication have not been verified."
   ],
