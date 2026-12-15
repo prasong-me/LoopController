@@ -6,6 +6,7 @@ import os
 import shutil
 import sqlite3
 import tempfile
+from contextlib import closing
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -52,10 +53,10 @@ def export_full_backup(root: str | Path, destination_dir: str | Path) -> dict[st
 
         # 1. Consistent SQLite online backup (WAL-safe).
         backup_db = stage / "registry.db"
-        with sqlite3.connect(core.db_path, timeout=30) as src_conn:
-            with sqlite3.connect(backup_db) as dst_conn:
+        with closing(sqlite3.connect(core.db_path, timeout=30)) as src_conn:
+            with closing(sqlite3.connect(backup_db)) as dst_conn:
                 src_conn.backup(dst_conn)
-        with sqlite3.connect(backup_db) as check_conn:
+        with closing(sqlite3.connect(backup_db)) as check_conn:
             integrity = check_conn.execute("PRAGMA integrity_check").fetchone()[0]
         if str(integrity).lower() != "ok":
             raise IntegrityError(f"SQLite backup integrity_check failed: {integrity}")
