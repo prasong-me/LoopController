@@ -6,16 +6,59 @@
   "started_at": "2026-12-16T00:00:00+07:00",
   "updated_at": "2026-12-16T00:00:00+07:00",
   "baseline_commit": "e9295ad625b2998fd81b8a4d104433137d0dba74",
-  "changed_files": [],
-  "tests": [],
-  "evidence": [
-    "Baseline: GitHub Actions run 49624960328 completed successfully with 30/30 tests at commit e9295ad625b2998fd81b8a4d104433137d0dba74."
+  "changed_files": [
+    {
+      "path": "user-side-core-system/AGENTS.md",
+      "commit_sha": "73add6d2406afff004d4383ba137165498237fb1",
+      "blob_sha": "272dd01ef7bf4eda7fd0b3877fb30dc3e4a01e8e"
+    },
+    {
+      "path": "user-side-core-system/WORK_RESUME.json",
+      "commit_sha": "afcb3a37beca18996e4a9878f845d4607bbd7deb",
+      "blob_sha": "6689e82cbc2a243c754952d89dc16eeb947f99e1"
+    },
+    {
+      "path": "user-side-core-system/work_protocol.py",
+      "commit_sha": "b34bc0cab6b1ad96d8aa6ac488abd57e06a552ed",
+      "blob_sha": "7fbc222283eb64a12c81a74cbc26075e2bf9ee3e"
+    },
+    {
+      "path": "user-side-core-system/tests/test_work_protocol.py",
+      "commit_sha": "5c6bfdd2b63d965dfc8a8856eb74a6140b54fb2d",
+      "blob_sha": "b76706d819f32cd6297f28e55002bec1b758a605"
+    },
+    {
+      "path": ".github/workflows/user-side-core-ci.yml",
+      "commit_sha": "31aebdbddb0a710546fc62a04f051b0de6ba5b6f",
+      "blob_sha": "0b144ec860b0a6bb20d8c33a6b4cc263a4f11b27"
+    }
   ],
-  "blockers": [],
+  "tests": [
+    {
+      "name": "work protocol preflight",
+      "command": "python work_protocol.py preflight",
+      "result": "passed",
+      "exit_code": 0,
+      "scope": "local sandbox execution against fetched repository source"
+    },
+    {
+      "name": "work protocol unit tests",
+      "command": "python -m unittest discover -s tests -v",
+      "result": "passed",
+      "exit_code": 0,
+      "summary": "3 tests passed"
+    }
+  ],
+  "evidence": [
+    "Baseline: GitHub Actions run 49624960328 completed successfully with 30/30 tests at commit e9295ad625b2998fd81b8a4d104433137d0dba74.",
+    "Local sandbox verification: preflight passed; work protocol test suite passed 3/3 after executing the exact source retrieved from the target branch."
+  ],
+  "blockers": [
+    "GitHub Actions run for commit 31aebdbddb0a710546fc62a04f051b0de6ba5b6f was not returned by the push-event run lookup; CI success for this change is not yet verified."
+  ],
   "next_steps": [
-    "Add and test the mandatory protocol implementation.",
-    "Run the complete test suite and verify the resulting GitHub Actions run.",
-    "Sync the verified protocol into the private Plugin without replacing unrelated plugin assets.",
-    "Continue the existing Render provisioning investigation without modifying IRIS resources."
+    "Verify GitHub Actions for the latest target-branch commit; do not mark this task complete until CI passes.",
+    "Sync the verified protocol into the private Plugin while preserving existing plugin files and skills.",
+    "Continue Render provisioning investigation without modifying IRIS resources."
   ]
 }
