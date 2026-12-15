@@ -304,6 +304,9 @@ async def ui_restore(backup: UploadFile = File(...), _: None = Depends(authentic
                 if len(manifest_dirs) != 1:
                     raise ValueError("Archive must contain exactly one backup-manifest.json")
                 backup_root = next(iter(manifest_dirs))
+                # ZIP archives commonly omit empty directories; restore requires both roots.
+                (backup_root / "vault").mkdir(exist_ok=True)
+                (backup_root / "pending").mkdir(exist_ok=True)
                 candidate_parent = ROOT / "restore-candidates"
                 candidate_parent.mkdir(parents=True, exist_ok=True)
                 destination = candidate_parent / secrets.token_hex(12)
