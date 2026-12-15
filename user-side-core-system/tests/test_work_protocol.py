@@ -37,5 +37,5 @@ class WorkProtocolTests(unittest.TestCase):
         self.assertIn("record-test", instructions)
 
 
-if __files__ == "__main__":
+if __name__ == "__main__":
     unittest.main()
